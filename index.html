@@ -86,7 +86,7 @@ header>:not(canvas){max-width:38rem;margin-inline:auto}
 header::before{content:"";position:absolute!important;inset:.7rem;max-width:none!important;border:4px solid var(--ink);outline:1px solid var(--ink);outline-offset:-9px;filter:url(#fine);pointer-events:none;z-index:1}
 header::after{inset:0;height:auto;background:var(--grain);opacity:.16;pointer-events:none}
 header h1{max-width:58rem;padding-top:clamp(12.5rem,34vw,19.5rem)}
-h1 .neon{font-size:clamp(2.1rem,10.2vw,6.6rem);line-height:1.05;color:var(--ink);margin:0;filter:url(#fine);text-shadow:0 0 .5rem #000,0 0 1.4rem #000}
+h1 .neon{font-size:clamp(2.1rem,10.2vw,6.6rem);line-height:1.05;color:#dc9a35;margin:0;filter:url(#fine);text-shadow:0 0 .5rem #000,0 0 1.4rem #000}
 h1 svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 10px #000)}
 h1 span[data-en]{font:700 clamp(1.15rem,4vw,1.75rem)/1.2 "Times New Roman",Times,serif;letter-spacing:.02em;text-transform:uppercase;margin-top:.9rem}
 h1 span[data-en]::before{content:"*** "}
@@ -95,6 +95,7 @@ header p{margin-top:.9rem}
 .tools{position:absolute}
 .lang a{padding:.35rem .6rem}
 h2{font:400 clamp(1.45rem,4.6vw,2rem)/1.15 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.015em;border-top:4px solid var(--ink);box-shadow:inset 0 3px 0 var(--bg),inset 0 4px 0 var(--ink);padding-top:.95rem;margin:2.6rem 0 .7rem}
+h2{color:#d9512f}
 h2 a{text-decoration-thickness:1px;text-underline-offset:.18em}
 li:nth-child(n) .play{--lab:#c9c5bc}
 li:nth-child(3n) .play{--lab:#8d8a83}
@@ -321,12 +322,14 @@ function draw(){
   flash.sort((a,b)=>b[2]-a[2]).slice(0,7).forEach(([x,y,v])=>{const r=R*.34*(v-.6), o=cx.createRadialGradient(x,y,0,x,y,r);
     o.addColorStop(0,'rgba(255,255,255,.55)');o.addColorStop(.25,'rgba(255,255,255,.14)');o.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=o;cx.fillRect(x-r,y-r,2*r,2*r)});
   cx.globalCompositeOperation='source-over'}
+// Die Kugel dreht langsam, bei laufender Musik schneller. Wer im System weniger Bewegung wünscht, sieht sie ruhig.
+let speed=.12;
 function spin(){
   if(moving||calm.matches)return;moving=true;last=0;
-  const f=now=>{if(audio.paused||calm.matches){moving=false;return}
-    if(now-last>33){if(last&&scrollY<cv.clientHeight){turn+=Math.min(.1,(now-last)/1000)*.55;draw()}last=now}
+  const f=now=>{if(calm.matches){moving=false;return}
+    if(now-last>30){if(last&&scrollY<cv.clientHeight){speed+=((audio.paused?.12:.42)-speed)*.04;turn+=Math.min(.1,(now-last)/1000)*speed;draw()}last=now}
     requestAnimationFrame(f)};requestAnimationFrame(f)}
-new ResizeObserver(draw).observe(cv);draw();
+new ResizeObserver(draw).observe(cv);draw();spin();calm.onchange=spin;
 const past=[];
 const pickRandom=()=>{const c=[];list.forEach((t,k)=>{if(k!==cur&&!t.li.hidden&&status(t)!=='ohne'&&!past.slice(-300).includes(k))c.push(k)});
   return c.length?c[Math.floor(Math.random()*c.length)]:list.length};
