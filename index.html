@@ -74,6 +74,7 @@ footer{position:fixed;inset:auto 0 0;background:#161412;color:#fff;padding:.7rem
 footer output{display:block;font-weight:700;min-height:1.45em}
 footer div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
 footer button{background:#3a3631;padding:0 .9rem}
+#top{font-size:1.3rem}
 #toggle{background:var(--hot)}
 progress{width:100%;height:6px;display:block;margin:.4rem 0;accent-color:var(--hot)}
 footer label{display:flex;gap:.4rem;align-items:center;min-height:44px}
@@ -108,6 +109,7 @@ footer label{display:flex;gap:.4rem;align-items:center;min-height:44px}
 <button type="button" id="prev" data-en="Back">Zurück</button>
 <button type="button" id="toggle" data-en="Play all">Alles abspielen</button>
 <button type="button" id="next" data-en="Next">Weiter</button>
+<button type="button" id="top">↑</button>
 <span id="full" hidden><span data-en="Full track:">Ganz hören:</span> <a id="sp" href="https://open.spotify.com/" target="_blank" rel="noopener">Spotify</a>, <a id="bc" href="https://bandcamp.com/" target="_blank" rel="noopener">Bandcamp</a>, <a id="yt" href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></span>
 <label><input type="checkbox" id="short"> <span data-en="Play 10 seconds only">Nur 10 Sekunden anspielen</span></label>
 </div>
@@ -190,8 +192,8 @@ SETS.forEach((s,i)=>{
     const li=el('li'), text=el('span',{},el('strong',{textContent:name})), q=encodeURIComponent(name.replace(' - ',' '));
     const link=(label,url)=>{const a=el('a',{href:url+q,target:'_blank',rel:'noopener',textContent:label});a.setAttribute('aria-label',label+': '+name);return a};
     if(note)text.append(el('small',{textContent:note==='ein Titel aus dem Album'?_('Hörprobe: ein Titel aus dem Album','Preview: a track from the album'):en?note.replace('Nennungen auf der Website','mentions on the website'):note}));
-    text.append(el('small',{className:'alt'},link('YouTube','https://www.youtube.com/results?search_query='),
-      el('span',{className:'more'},link('Bandcamp','https://bandcamp.com/search?q='),' ',link('SoundCloud','https://soundcloud.com/search?q='),' ',link('Internet Archive','https://archive.org/search?query='),' ',link('Discogs','https://www.discogs.com/search/?type=release&q='))));
+    text.append(el('small',{className:'alt'},link('YouTube','https://www.youtube.com/results?search_query='),' ',link('Discogs','https://www.discogs.com/search/?type=release&q='),' ',
+      el('span',{className:'more'},link('Bandcamp','https://bandcamp.com/search?q='),' ',link('SoundCloud','https://soundcloud.com/search?q='),' ',link('Internet Archive','https://archive.org/search?query='))));
     if(id){const k=list.length;list.push({name,id,li,text,album:note==='ein Titel aus dem Album'});
       const b=el('button',{type:'button',className:'play',textContent:'▶',onclick:()=>k===cur?toggle():play(k)});
       b.setAttribute('aria-label',_(name+' abspielen','Play '+name));li.append(b);
@@ -300,7 +302,7 @@ async function play(k){
     if(e.name==='NotAllowedError'){$('title').textContent=_('Bitte nochmals auf Abspielen klicken: ','Please press play again: ')+t.name;return}
     cache.delete(id);stop(_('Hörprobe nicht erreichbar, Alternativen beim Titel','Preview not available, see links next to the track'))}}
 function toggle(){cur<0?play($('rand').checked?nxt():step(-1,1)):audio.paused?(audio.getAttribute('src')?audio.play():play(cur)):audio.pause()}
-$('toggle').onclick=toggle;$('next').onclick=()=>play(nxt());$('prev').onclick=()=>play(back());
+$('toggle').onclick=toggle;$('top').setAttribute('aria-label',_('Zum Seitenanfang','Back to top'));$('top').title=_('Zum Seitenanfang','Back to top');$('top').onclick=()=>scrollTo({top:0,behavior:'instant'});$('next').onclick=()=>play(nxt());$('prev').onclick=()=>play(back());
 audio.onplay=()=>{$('toggle').textContent='Pause';document.body.classList.add('on');spin()};
 audio.onpause=()=>{$('toggle').textContent=_('Abspielen','Play');document.body.classList.remove('on')};
 audio.onended=()=>play(nxt());
