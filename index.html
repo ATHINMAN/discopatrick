@@ -6,10 +6,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Discopatrick: Tracks vorhören</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#141311);--ink:light-dark(#161412,#f3efe8);--dim:light-dark(#625c54,#aaa297);--line:light-dark(#ddd6cb,#36322c);--hot:#d9381e;--on:light-dark(#fde9e4,#3a1c15)}
+@font-face{font-family:Monoton;src:url(data:font/woff2;base64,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) format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141311);--ink:light-dark(#161412,#f3efe8);--dim:light-dark(#625c54,#aaa297);--line:light-dark(#ddd6cb,#36322c);--hot:#c8420a;--on:light-dark(#fde9e4,#3a1c15)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Helvetica Neue",Arial,sans-serif;padding-bottom:14rem}
-header{background:var(--hot);color:#fff;padding:1.5rem max(1rem,calc(50vw - 30rem))}
+header{position:relative;overflow:hidden;background:#150e0b;color:#fff4e6;padding:2rem max(1rem,calc(50vw - 30rem)) 2.4rem}
+header canvas{position:absolute;inset:0;width:100%;height:100%}
+header>:not(canvas){position:relative;max-width:39rem}
+header::after{content:"";position:absolute;inset:auto 0 .7rem;height:6px;background:radial-gradient(circle,#ff7a1a 2.6px,transparent 3px) 0 0/16px 6px}
+h1 span{display:block}
+h1 .neon{font:400 clamp(2.1rem,8.4vw,4.6rem)/1.1 Monoton,Impact,sans-serif;letter-spacing:0;color:#ff8a2b;margin-left:-.04em}
+#disc{flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#161412 0 2px,#ff7a1a 2.5px 9px,transparent 9.5px),conic-gradient(#ffffff38,#0000 12% 50%,#ffffff38 56%,#0000 68%),repeating-radial-gradient(circle,#0b0a09 0 1.5px,#2c2825 2px 3px);animation:spin 1.8s linear infinite paused}
+.on #disc{animation-play-state:running}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){#disc{animation:none}}
 h1{margin:0;font-size:clamp(1.9rem,6vw,3.2rem);line-height:1.05;letter-spacing:-.02em}
 header p{margin:.5rem 0 0}
 main{max-width:62rem;margin:auto;padding:0 1rem}
@@ -24,7 +34,17 @@ li{display:grid;grid-template-columns:44px 4.2rem 1fr 44px;gap:.5rem;align-items
 li .cue,small{color:var(--dim);font-size:.85rem;font-variant-numeric:tabular-nums}
 li small{display:block}
 li.now{background:var(--on)}
-.play{color:var(--hot);font-size:1.2rem}
+.play{position:relative;width:44px;height:44px;padding:0;font-size:0;border-radius:50%}
+.play::before{content:"";position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle,var(--lab,#ff7a1a) 0 9.5px,transparent 10px),conic-gradient(#ffffff40,#0000 12% 50%,#ffffff40 56%,#0000 68%),repeating-radial-gradient(circle,#0b0a09 0 1.5px,#2e2a27 2px 3px);animation:spin 1.8s linear infinite paused}
+.play::after{content:"";position:absolute;inset:0;margin:auto;width:9px;height:10px;translate:1px 0;background:#150e0b;clip-path:polygon(0 0,100% 50%,0 100%)}
+li:nth-child(5n+2) .play{--lab:#ffc454}
+li:nth-child(5n+3) .play{--lab:#ff7fb0}
+li:nth-child(5n+4) .play{--lab:#7fd0c4}
+li:nth-child(5n) .play{--lab:#f4ead8}
+li.none .play{opacity:.45}
+.on li.now .play::before{animation-play-state:running}
+.on li.now .play::after{clip-path:polygon(0 0,33% 0,33% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%);translate:0 0}
+@media (prefers-reduced-motion:reduce){.play::before{animation:none}}
 .star{font-size:1.3rem;color:var(--dim)}
 .star[aria-pressed=true]{color:var(--hot)}
 .gone strong{font-weight:400}
@@ -54,7 +74,8 @@ footer label{display:flex;gap:.4rem;align-items:center;min-height:44px}
 </head>
 <body>
 <header>
-<h1>Discopatrick: Tracks vorhören</h1>
+<canvas id="ball" aria-hidden="true"></canvas>
+<h1><span class="neon">Discopatrick</span> <span>Tracks vorhören</span></h1>
 <p>3'950 Einträge aus 72 Listen: Hot Stuff Magazin, Hefte 9 bis 17, und die Website. Jeder Titel steht dort, wo er zuerst vorkommt. Die Seite sucht beim Abspielen eine Hörprobe von 30 Sekunden. Ohne Werbung, ohne Konto.</p>
 <p>Private Vorhörliste. Quelle der Titel: <a href="https://www.discopatrick.com/" target="_blank" rel="noopener">discopatrick.com</a></p>
 </header>
@@ -72,6 +93,7 @@ footer label{display:flex;gap:.4rem;align-items:center;min-height:44px}
 <output id="title">Bereit</output>
 <progress id="bar" max="1" value="0" aria-label="Fortschritt der Hörprobe"></progress>
 <div>
+<span id="disc"></span>
 <button type="button" id="prev">Zurück</button>
 <button type="button" id="toggle">Alles abspielen</button>
 <button type="button" id="next">Weiter</button>
@@ -195,6 +217,42 @@ $('check').onclick=async()=>{
   if(!bad||bad<4)$('check').textContent=checking?'Alle geprüft':'Weiter prüfen';
   checking=false};
 list.forEach(mark);stat();
+// Discokugel: Spiegelplättchen auf einer Kugel, dazu wandernde Lichtpunkte.
+const cv=$('ball'), cx=cv.getContext('2d'), calm=matchMedia('(prefers-reduced-motion:reduce)');
+const rnd=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5;return x-Math.floor(x)};
+const LIGHT=['255,122,26','255,196,84','232,62,140'];
+let turn=.4, last=0, moving=false;
+function draw(){
+  const W=cv.clientWidth, H=cv.clientHeight, dpr=Math.min(2,devicePixelRatio||1);
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+  const wide=W>760, R=wide?Math.min(120,H*.4):58, X=wide?Math.min(W-R-40,W/2+350):W-R*.55, Y=wide?H*.47:R*.5;
+  const glow=cx.createRadialGradient(X,Y,R*.6,X,Y,R*4);glow.addColorStop(0,'rgba(255,122,26,.34)');glow.addColorStop(1,'rgba(255,122,26,0)');
+  cx.fillStyle=glow;cx.fillRect(0,0,W,H);
+  for(let i=0;i<70;i++){
+    const a=rnd(i,1)*6.283+turn*.5, d=R*1.3+rnd(i,2)*Math.max(W*.8,H), x=X+Math.cos(a)*d, y=Y+Math.sin(a)*d*.62, s=3+d/70;
+    cx.fillStyle='rgba('+LIGHT[i%3]+','+(.1+.16*rnd(i,3))+')';
+    cx.beginPath();cx.ellipse(x,y,s*1.5,s*.85,a,0,7);cx.fill()}
+  cx.strokeStyle='#8b7a6b';cx.lineWidth=2;cx.beginPath();cx.moveTo(X,0);cx.lineTo(X,Math.max(0,Y-R));cx.stroke();
+  cx.fillStyle='#0c0807';cx.beginPath();cx.arc(X,Y,R,0,7);cx.fill();
+  const rows=15;
+  for(let j=0;j<rows;j++){
+    const t0=Math.PI*j/rows, t1=Math.PI*(j+1)/rows-.025, n=Math.max(4,Math.round(30*Math.sin((t0+t1)/2)));
+    for(let i=0;i<n;i++){
+      let p0=(i/n*6.2832+turn)%6.2832;if(p0>Math.PI)p0-=6.2832;
+      const p1=p0+6.2832/n-.03;if(p0<-1.5708||p1>1.5708)continue;
+      const pt=(t,p)=>[X+R*Math.sin(t)*Math.sin(p),Y-R*Math.cos(t)];
+      const m=(p0+p1)/2, q=(t0+t1)/2, lit=Math.max(0,Math.sin(q)*Math.cos(m+.6)*.7+Math.cos(q)*.5);
+      const fl=rnd(j*31+i,Math.floor(turn*3+rnd(i,j)*9)), v=lit*.62+fl*.38;
+      cx.fillStyle=fl>.93?'#fffdf5':fl>.84?'rgb('+LIGHT[(i+j)%3]+')':'rgb('+Math.round(50+195*v)+','+Math.round(42+180*v)+','+Math.round(40+160*v)+')';
+      const c=[pt(t0,p0),pt(t0,p1),pt(t1,p1),pt(t1,p0)];
+      cx.beginPath();c.forEach(([x,y],k)=>k?cx.lineTo(x,y):cx.moveTo(x,y));cx.fill()}}}
+function spin(){
+  if(moving||calm.matches)return;moving=true;last=0;
+  const f=now=>{if(audio.paused||calm.matches){moving=false;return}
+    if(now-last>33){if(last&&scrollY<cv.clientHeight){turn+=Math.min(.1,(now-last)/1000)*.55;draw()}last=now}
+    requestAnimationFrame(f)};requestAnimationFrame(f)}
+new ResizeObserver(draw).observe(cv);draw();
 const nxt=()=>list[cur]?.li.hidden?step(-1,1):step(cur,1);
 // iPhones erlauben Ton nur direkt beim Antippen. Ein stiller Ton schaltet den Player dafür frei.
 let unlocked=false;
@@ -218,7 +276,8 @@ async function play(k){
     cache.delete(id);stop('Hörprobe nicht erreichbar, Alternativen beim Titel')}}
 function toggle(){cur<0?play(step(-1,1)):audio.paused?(audio.getAttribute('src')?audio.play():play(cur)):audio.pause()}
 $('toggle').onclick=toggle;$('next').onclick=()=>play(nxt());$('prev').onclick=()=>play(Math.max(0,step(cur,-1)));
-audio.onplay=()=>$('toggle').textContent='Pause';audio.onpause=()=>$('toggle').textContent='Abspielen';
+audio.onplay=()=>{$('toggle').textContent='Pause';document.body.classList.add('on');spin()};
+audio.onpause=()=>{$('toggle').textContent='Abspielen';document.body.classList.remove('on')};
 audio.onended=()=>play(nxt());
 audio.ontimeupdate=()=>{const end=$('short').checked?10:audio.duration||30;$('bar').value=Math.min(1,audio.currentTime/end);
   if($('short').checked&&audio.currentTime>=10&&!audio.paused)play(nxt())};
