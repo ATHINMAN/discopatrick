@@ -16,10 +16,7 @@ header>:not(canvas){position:relative;max-width:39rem}
 header::after{content:"";position:absolute;inset:auto 0 .7rem;height:6px;background:radial-gradient(circle,#ff7a1a 2.6px,transparent 3px) 0 0/16px 6px}
 h1 span{display:block}
 h1 .neon{font:400 clamp(2.1rem,8.4vw,4.6rem)/1.1 Monoton,Impact,sans-serif;letter-spacing:0;color:#ff8a2b;margin-left:-.04em}
-#disc{flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#161412 0 2px,#ff7a1a 2.5px 9px,transparent 9.5px),conic-gradient(#ffffff38,#0000 12% 50%,#ffffff38 56%,#0000 68%),repeating-radial-gradient(circle,#0b0a09 0 1.5px,#2c2825 2px 3px);animation:spin 1.8s linear infinite paused}
-.on #disc{animation-play-state:running}
 @keyframes spin{to{transform:rotate(1turn)}}
-@media (prefers-reduced-motion:reduce){#disc{animation:none}}
 h1{margin:0;font-size:clamp(1.9rem,6vw,3.2rem);line-height:1.05;letter-spacing:-.02em}
 header p{margin:.5rem 0 0}
 main{max-width:62rem;margin:auto;padding:0 1rem}
@@ -38,7 +35,7 @@ li.now{background:var(--on)}
 .play::before{content:"";position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle,var(--lab,#ff7a1a) 0 9.5px,transparent 10px),conic-gradient(#ffffff40,#0000 12% 50%,#ffffff40 56%,#0000 68%),repeating-radial-gradient(circle,#0b0a09 0 1.5px,#2e2a27 2px 3px);animation:spin 1.8s linear infinite paused}
 .play::after{content:"";position:absolute;inset:0;margin:auto;width:9px;height:10px;translate:1px 0;background:#150e0b;clip-path:polygon(0 0,100% 50%,0 100%)}
 .play::before{box-shadow:0 0 0 1px light-dark(#0000,#5a524a)}
-@media (max-width:600px){#disc{display:none}li{grid-template-columns:44px 2.8rem 1fr 44px}}
+@media (max-width:600px){li{grid-template-columns:44px 2.8rem 1fr 44px}}
 li:nth-child(5n+2) .play{--lab:#ffc454}
 li:nth-child(5n+3) .play{--lab:#ff7fb0}
 li:nth-child(5n+4) .play{--lab:#7fd0c4}
@@ -50,7 +47,6 @@ li.none .play{opacity:.45}
 .star{font-size:1.3rem;color:var(--dim)}
 .star[aria-pressed=true]{color:var(--hot)}
 .gone strong{font-weight:400}
-#full a{color:#fff;display:inline-block;padding:.6rem 0}
 .find{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;margin:1.2rem 0 .4rem}
 .find label{font-weight:700}
 .find select{font:inherit;min-height:44px;padding:0 .5rem;border:1px solid var(--dim);border-radius:6px;background:var(--bg);color:var(--ink)}
@@ -59,7 +55,7 @@ li.none .play{opacity:.45}
 #shared{border:2px solid var(--hot);border-radius:6px;padding:.6rem .8rem}
 #take{background:var(--hot);color:#fff;padding:0 1rem}
 .find .opt{font-weight:400;display:flex;gap:.4rem;align-items:center;min-height:44px}
-#copy,#send{border:1px solid var(--dim);padding:0 1rem}
+#send{border:1px solid var(--dim);padding:0 1rem}
 #check{background:var(--hot);color:#fff;padding:0 1rem}
 .alt a{display:inline-block;padding:.35rem .8rem .35rem 0}
 .alt .more{display:none}
@@ -105,10 +101,9 @@ li.now .play::before{box-shadow:none}
 #check,#take{background:var(--ink);color:#0a0a0a}
 button,.find select,.find input[type=search]{border-radius:0}
 .play{border-radius:50%}
-#copy,#send,.find select,.find input[type=search]{border-color:#77746d}
+#send,.find select,.find input[type=search]{border-color:#77746d}
 #shared{border-radius:0}
 :focus-visible{outline-color:#fff;box-shadow:0 0 0 5px #0a0a0a}
-#disc{background:radial-gradient(circle,#0a0a0a 0 2px,#c9c5bc 2.5px 9px,transparent 9.5px),conic-gradient(#ffffff38,#0000 12% 50%,#ffffff38 56%,#0000 68%),repeating-radial-gradient(circle,#0b0a09 0 1.5px,#2c2825 2px 3px);box-shadow:0 0 0 1px #55524d}
 footer{background:#0a0a0a;border-top:4px solid var(--ink);box-shadow:inset 0 3px 0 #0a0a0a,inset 0 4px 0 var(--ink);padding-top:1rem}
 footer button{background:#2b2a28}
 #toggle{background:var(--ink);color:#0a0a0a}
@@ -118,7 +113,7 @@ footer button{background:#2b2a28}
 <header>
 <canvas id="ball" aria-hidden="true"></canvas>
 <h1><span class="neon">Discopatrick</span> <span data-en="Listen to the tracks">Tracks vorhören</span></h1>
-<p data-en="3,950 entries from 72 lists: Hot Stuff magazine, issues 9 to 17, and the website. Each track is listed where it first appears. Press play and the page looks for a 30-second preview. No ads, no login.">3'950 Einträge aus 72 Listen: Hot Stuff Magazin, Hefte 9 bis 17, und die Website. Jeder Titel steht dort, wo er zuerst vorkommt. Die Seite sucht beim Abspielen eine Hörprobe von 30 Sekunden. Ohne Werbung, ohne Konto.</p>
+<p data-en="Thousands of disco, funk and rap tracks from the Hot Stuff magazine and the website. Many of them have a 30-second preview. No ads, no login.">Tausende Disco-, Funk- und Rap-Titel aus dem Hot Stuff Magazin und von der Website. Zu vielen gibt es eine Hörprobe von 30 Sekunden. Ohne Werbung, ohne Konto.</p>
 <p><span data-en="Private listening list. Source of the titles:">Private Vorhörliste. Quelle der Titel:</span> <a href="https://www.discopatrick.com/" target="_blank" rel="noopener">discopatrick.com</a></p>
 <p class="lang"><a href="?lang=de" lang="de" hreflang="de">Deutsch</a> <a href="?lang=en" lang="en" hreflang="en">English</a></p>
 </header>
@@ -128,10 +123,9 @@ footer button{background:#2b2a28}
 <option value="alle" data-en="All">Alle</option><option value="ja" data-en="With preview">Mit Hörprobe</option><option value="ohne" data-en="Without preview">Ohne Hörprobe</option><option value="offen" data-en="Not checked yet">Noch nicht geprüft</option><option value="stern" data-en="Starred">Gemerkte</option><option value="geteilt" data-en="Shared list" hidden disabled>Geteilte Liste</option>
 </select> <output id="count" for="q state"></output></p>
 <p class="find"><button type="button" id="check" data-en="Check all">Alle prüfen</button> <label class="opt"><input type="checkbox" id="skip"> <span data-en="Skip tracks without preview">Titel ohne Hörprobe überspringen</span></label> <label class="opt"><input type="checkbox" id="rand"> <span data-en="Shuffle (plays tracks with preview only)">Zufällig (nur Titel mit Hörprobe)</span></label> <output id="stat"></output></p>
-<p class="find"><button type="button" id="copy" data-en="Copy starred tracks">Merkliste kopieren</button>
-<button type="button" id="send" data-en="Share starred tracks">Merkliste teilen</button></p>
+<p class="find"><button type="button" id="send" data-en="Share starred tracks">Merkliste teilen</button></p>
 <div id="shared" class="find" hidden><strong id="sharedtext"></strong> <button type="button" id="take" data-en="Add to my starred tracks">Zu meiner Merkliste hinzufügen</button></div>
-<details><summary data-en="All 72 lists">Alle 72 Listen</summary>
+<details><summary data-en="All lists">Alle Listen</summary>
 <nav aria-label="Listen" id="nav"></nav>
 </details>
 <div id="sets"></div>
@@ -140,12 +134,10 @@ footer button{background:#2b2a28}
 <output id="title" data-en="Ready">Bereit</output>
 <progress id="bar" max="1" value="0" aria-label="Fortschritt der Hörprobe"></progress>
 <div>
-<span id="disc"></span>
 <button type="button" id="prev" data-en="Back">Zurück</button>
 <button type="button" id="toggle" data-en="Play all">Alles abspielen</button>
 <button type="button" id="next" data-en="Next">Weiter</button>
 <button type="button" id="top">↑</button>
-<span id="full" hidden><span data-en="Full track:">Ganz hören:</span> <a id="sp" href="https://open.spotify.com/" target="_blank" rel="noopener">Spotify</a>, <a id="bc" href="https://bandcamp.com/" target="_blank" rel="noopener">Bandcamp</a>, <a id="yt" href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></span>
 </div>
 </footer>
 <script>
@@ -227,7 +219,7 @@ SETS.forEach((s,i)=>{
     const link=(label,url)=>{const a=el('a',{href:url+q,target:'_blank',rel:'noopener',textContent:label});a.setAttribute('aria-label',label+': '+name);return a};
     if(note)text.append(el('small',{textContent:note==='ein Titel aus dem Album'?_('Hörprobe: ein Titel aus dem Album','Preview: a track from the album'):en?note.replace('Nennungen auf der Website','mentions on the website'):note}));
     text.append(el('small',{className:'alt'},link('YouTube','https://www.youtube.com/results?search_query='),' ',link('Discogs','https://www.discogs.com/search/?type=release&q='),' ',
-      el('span',{className:'more'},link('Bandcamp','https://bandcamp.com/search?q='),' ',link('SoundCloud','https://soundcloud.com/search?q='),' ',link('Internet Archive','https://archive.org/search?query='))));
+      el('span',{className:'more'},link('Spotify','https://open.spotify.com/search/'),' ',link('Bandcamp','https://bandcamp.com/search?q='),' ',link('SoundCloud','https://soundcloud.com/search?q='),' ',link('Internet Archive','https://archive.org/search?query='))));
     if(id){const k=list.length;list.push({name,id,li,text,album:note==='ein Titel aus dem Album'});
       const b=el('button',{type:'button',className:'play',textContent:'▶',onclick:()=>k===cur?toggle():play(k)});
       b.setAttribute('aria-label',_(name+' abspielen','Play '+name));li.append(b);
@@ -344,8 +336,7 @@ async function play(k){
   const r=++run;list[cur]?.li.classList.remove('now');cur=k;ahead=null;past.push(k);const t=list[k];
   audio.pause();t.li.classList.add('now');t.li.scrollIntoView({block:'center'});
   $('title').textContent=(k+1)+_(' von ',' of ')+list.length+': '+t.name;$('bar').value=0;
-  const q=encodeURIComponent(t.name.replace(' - ',' '));$('full').hidden=false;
-  $('sp').href='https://open.spotify.com/search/'+q;$('bc').href='https://bandcamp.com/search?q='+q;$('yt').href='https://www.youtube.com/results?search_query='+q;
+  
   const stop=msg=>{audio.removeAttribute('src');audio.load();$('toggle').textContent=_('Abspielen','Play');$('title').textContent=msg+': '+t.name};
   let id=t.id;
   try{id=await resolve(t);if(r!==run)return;
@@ -361,9 +352,6 @@ audio.onplay=()=>{$('toggle').textContent='Pause';document.body.classList.add('o
 audio.onpause=()=>{$('toggle').textContent=_('Abspielen','Play');document.body.classList.remove('on')};
 audio.onended=()=>play(nxt());
 audio.ontimeupdate=()=>{$('bar').value=Math.min(1,audio.currentTime/(audio.duration||30))};
-$('copy').onclick=async()=>{const txt=stars.join('\n');let ok=!!txt;
-  if(ok)try{await navigator.clipboard.writeText(txt)}catch{const a=el('textarea',{value:txt});document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
-  $('copy').textContent=ok?stars.length+_(' kopiert',' copied'):_('Noch nichts gemerkt','Nothing starred yet');setTimeout(()=>$('copy').textContent=_('Merkliste kopieren','Copy starred tracks'),2000)};
 const code=s=>{let x=2166136261;for(const c of s)x=Math.imul(x^c.codePointAt(0),16777619);return(x>>>0).toString(36)};
 const flash=(id,txt,back)=>{$(id).textContent=txt;setTimeout(()=>$(id).textContent=back,2500)};
 const clip=async txt=>{try{await navigator.clipboard.writeText(txt);return true}
