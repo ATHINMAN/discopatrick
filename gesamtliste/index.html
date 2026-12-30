@@ -173,6 +173,7 @@ main{padding-bottom:7rem}
 <p class="find"><button type="button" id="dgrun" data-en="Check with Discogs">Mit Discogs abgleichen</button> <output id="dgstat"></output></p>
 <p class="find"><label for="hide" data-en="Hide in the gems view (labels, artists, comma-separated)">Bei Nuggets ausblenden (Labels, Künstler, mit Komma)</label> <input type="text" id="hide" autocomplete="off" spellcheck="false"></p>
 <p class="find"><label for="dglist" data-en="Discogs list (address or number) or user name">Discogs-Liste (Adresse oder Nummer) oder Benutzername</label> <input type="text" id="dglist" autocomplete="off" spellcheck="false"> <button type="button" id="dglistgo" data-en="Fetch">Holen</button> <output id="liststat"></output></p>
+<p class="find"><button type="button" id="dgtips" data-en="Fetch the 14 recommended collector lists">Die 14 empfohlenen Sammlerlisten holen</button> <output id="tipstat"></output></p>
 <div id="listpick"></div>
 <p class="find"><button type="button" id="dgcoll" data-en="Tick off my Discogs collection">Meine Discogs-Sammlung abhaken</button> <output id="collstat"></output></p>
 <p class="find"><button type="button" id="exp" data-en="Back up my data">Daten sichern</button> <button type="button" id="impbtn" data-en="Load backup">Sicherung laden</button> <input type="file" id="imp" accept="application/json,.json" hidden> <output id="impstat"></output></p>
@@ -450,13 +451,38 @@ $('hide').onchange=()=>{try{localStorage.setItem('pf-hide',$('hide').value)}catc
 // Listen anderer Sammler: per Adresse oder Nummer direkt, per Benutzername zur Auswahl. Gespeichert wird im Browser.
 const listOut=m=>$('liststat').textContent=m;
 const listSave=()=>{try{localStorage.setItem('pf-lists',JSON.stringify(mine.map(({id,n,url,t})=>({id,n,url,t}))))}catch{}};
-const listGet=async id=>{
-  listOut(_('Hole Liste …','Fetching list …'));
+const listLoad=async id=>{
   const d=await api('/lists/'+id), t=[...new Set((d.items||[]).filter(x=>x.type==='release'||x.type==='master')
     .map(x=>String(x.display_title||'').replace(/ \(\d+\)(?= - |,| &|$)/g,'').replace(/\*/g,'').trim()).filter(x=>x.includes(' - ')))];
-  if(!t.length){listOut(_('In dieser Liste stehen keine Platten.','This list holds no records.'));return}
-  mine=mine.filter(m=>m.id!==d.list_id);mine.push({id:d.list_id,n:d.name||('Nr. '+id),url:d.url||'https://www.discogs.com/lists/'+id,t});
+  if(!t.length)return false;
+  const nr=Number(d.list_id||id);mine=mine.filter(m=>Number(m.id)!==nr);mine.push({id:nr,n:d.name||('Nr. '+id),url:d.url||'https://www.discogs.com/lists/'+id,t});
+  return true};
+const listGet=async id=>{
+  listOut(_('Hole Liste …','Fetching list …'));
+  if(!await listLoad(id)){listOut(_('In dieser Liste stehen keine Platten.','This list holds no records.'));return}
   listSave();location.reload()};
+// Empfohlene Sammlerlisten: Disco und Boogie, dann Chicago House. Was schon geholt ist, wird übersprungen.
+const TIPS=[408977,3997,271724,116840,210937,688000,131887,193261,13484,208610,265834,528410,1631424,368507];
+const tipOut=m=>$('tipstat').textContent=m;
+try{tipOut(sessionStorage.getItem('pf-tipmsg')||'');if(sessionStorage.getItem('pf-tipmsg'))$('dgbox').open=true;sessionStorage.removeItem('pf-tipmsg')}catch{}
+$('dgtips').onclick=async()=>{
+  if(!tok){tipOut(_('Zuerst den Schlüssel eintragen und speichern.','Enter and save your token first.'));return}
+  if(dgBusy){tipOut(_('Zuerst den Abgleich anhalten. Er fährt danach dort weiter, wo er war.','Stop the check first. It continues where it left off.'));return}
+  const todo=TIPS.filter(i=>!mine.some(m=>Number(m.id)===i));
+  if(!todo.length){tipOut(_('Alle 14 Listen sind schon da.','All 14 lists are already here.'));return}
+  $('dgtips').disabled=$('dgrun').disabled=true;let ok=0;const bad=[];
+  for(const [i,id] of todo.entries()){
+    tipOut(_('Hole Liste '+(i+1)+' von '+todo.length+' …','Fetching list '+(i+1)+' of '+todo.length+' …'));
+    try{if(await listLoad(id))ok++;else bad.push(id)}
+    catch(e){if(e.status===401){tipOut(_('Discogs lehnt den Schlüssel ab.','Discogs rejects the token.'));$('dgtips').disabled=$('dgrun').disabled=false;return}bad.push(id)}
+    await sleep(1100)}
+  const msg=_(ok+' Listen geholt.',ok+' lists fetched.')+(bad.length?' '+_('Nicht lesbar: Nummer ','Not readable: number ')+bad.join(', ')+'.':'');
+  $('dgtips').disabled=$('dgrun').disabled=false;
+  if(!ok){tipOut(msg);return}
+  try{localStorage.setItem('pf-lists',JSON.stringify(mine.map(({id,n,url,t})=>({id,n,url,t}))))}
+  catch{tipOut(_('Der Speicher im Browser ist voll, die Listen wurden nicht gespeichert.','Browser storage is full, the lists were not saved.'));return}
+  try{sessionStorage.setItem('pf-tipmsg',msg)}catch{}
+  location.reload()};
 const listDraw=()=>{
   const box=$('listpick');box.replaceChildren();
   for(const m of mine){const b=el('button',{type:'button',className:'pick',textContent:_('Entfernen: ','Remove: ')+m.n+' ('+m.t.length+_(' Platten, ',' records, ')+(m.neu||0)+_(' neu)',' new)')});
