@@ -237,7 +237,12 @@ const jsonp=url=>new Promise((ok,no)=>{
   const end=f=>v=>{clearTimeout(t);s.remove();window[cb]=()=>{};f(v)};
   const t=setTimeout(()=>end(no)(new Error('Zeit abgelaufen')),8000);
   window[cb]=end(ok);s.onerror=end(no);document.head.append(s)});
-const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
+// Warten über einen Worker: Chrome bremst Zeitgeber der Seite im Hintergrund auf einen pro Minute, die eines Workers nicht.
+let clock=null;const waits=new Map();let waitNr=0;
+try{clock=new Worker(URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1])'],{type:'text/javascript'})));
+  clock.onmessage=e=>{waits.get(e.data)?.();waits.delete(e.data)};
+  clock.onerror=()=>{clock=null;for(const ok of waits.values())ok();waits.clear()}}catch{}
+const sleep=ms=>new Promise(ok=>{if(!clock){setTimeout(ok,ms);return}const nr=++waitNr;waits.set(nr,ok);clock.postMessage([nr,ms])});
 const store=()=>{try{localStorage.setItem('pf-found',JSON.stringify(found))}catch{}};
 // Bei zu vielen Anfragen meldet Deezer einen Fehler: kurz warten und nochmals fragen.
 const deezer=async q=>{for(let i=0;;i++){
@@ -345,30 +350,32 @@ list.forEach(mark);stat();ownStat();
 // ---- Discogs: gesucht und vorhanden, tiefster Preis, Nachpressungen. dg[name]: fehlt = offen, 0 = nicht gefunden, sonst Daten.
 let tok='';try{tok=localStorage.getItem('pf-dgtoken')||''}catch{}
 const enc=encodeURIComponent, num=n=>Number(n).toLocaleString(en?'en':'de-CH');
+// Discogs erlaubt 60 Anfragen pro Minute, darum startet höchstens alle 1,1 Sekunden eine.
+let slot=0;
+const pace=async()=>{const now=Date.now(), at=Math.max(now,slot);slot=at+1100;if(at>now)await sleep(at-now)};
+// Bei Überlastung antwortet Discogs oft ohne lesbaren Status. Beides heisst: eine Minute warten, dann weiter.
+let onWait=()=>{};
 const api=async path=>{
-  const url='https://api.discogs.com'+path+(path.includes('?')?'&':'?')+'token='+enc(tok);
+  const url='https://api.discogs.com'+path+(path.includes('?')?'&':'?')+'token='+enc(tok), fail=status=>Object.assign(new Error('Discogs '+status),{status});
   for(let i=0;i<4;i++){
-    let r;
-    try{r=await fetch(url)}
-    catch{const d=await jsonp(url);                     // Ausweichweg, falls der Browser die direkte Abfrage sperrt
-      if(d&&d.meta){if(d.meta.status===429){await sleep(61000);continue}
-        if(d.meta.status>=400)throw Object.assign(new Error('Discogs '+d.meta.status),{status:d.meta.status});return d.data}
-      return d}
-    if(r.status===429){await sleep(61000);continue}
-    if(!r.ok)throw Object.assign(new Error('Discogs '+r.status),{status:r.status});
-    return r.json()}
-  throw Object.assign(new Error('Discogs 429'),{status:429})};
+    await pace();
+    let r=null;
+    try{r=await fetch(url)}catch{}
+    if(r&&r.ok)return r.json();
+    if(r&&r.status!==429)throw fail(r.status);
+    if(i<3){onWait();await sleep(61000)}}
+  throw fail(429)};
 const dgLookup=async t=>{
   const cut=t.name.indexOf(' - '), artist=t.name.slice(0,cut).replace(/ (feat\.|featuring|with) .*$/i,''), title=t.name.slice(cut+3);
   const bare=title.replace(/\(.*?\)/g,' ').replace(/\s+\/.*$/,'').trim()||title, A=words(artist), B=words(bare);
   const rate=(res,strict)=>(res||[]).map(x=>{const c=x.title.indexOf(' - ');
       return{x,a:share(A,words(c<0?x.title:x.title.slice(0,c))),b:share(B,words(c<0?x.title:x.title.slice(c+3)))}})
     .filter(x=>x.a>=.6&&(!strict||x.b>=.6)).sort((p,q)=>(q.b>=.6)-(p.b>=.6)||(q.x.community?.have||0)-(p.x.community?.have||0))[0]?.x;
-  let hit=rate((await api('/database/search?type=master&per_page=10&artist='+enc(artist)+'&track='+enc(bare))).results,false);await sleep(1100);
-  if(!hit){hit=rate((await api('/database/search?type=master&per_page=10&q='+enc(artist+' '+bare))).results,true);await sleep(1100)}
+  let hit=rate((await api('/database/search?type=master&per_page=10&artist='+enc(artist)+'&track='+enc(bare))).results,false);
+  if(!hit){hit=rate((await api('/database/search?type=master&per_page=10&q='+enc(artist+' '+bare))).results,true)}
   if(!hit)return 0;
-  const m=await api('/masters/'+hit.id);await sleep(1100);
-  const vs=(await api('/masters/'+hit.id+'/versions?per_page=100&sort=released&sort_order=asc')).versions||[];await sleep(1100);
+  const m=await api('/masters/'+hit.id);
+  const vs=(await api('/masters/'+hit.id+'/versions?per_page=100&sort=released&sort_order=asc')).versions||[];
   const yr=x=>parseInt(x.released)||0, years=vs.map(yr).filter(Boolean), y0=m.year||(years.length?Math.min(...years):0), seen=new Set(), re=[];
   for(const x of vs){const y=yr(x), f=(x.major_formats||[]).join(' ')+' '+(x.format||'');
     if(!y0||y<y0+8||!/Vinyl|12"|7"|LP/.test(f))continue;
@@ -403,28 +410,36 @@ const dgMark=t=>{
     +(re?_('Nachpressungen: ','Reissues: ')+re:_('Keine Nachpressung erfasst','No reissue listed'))+'.'+(d.g&&d.g.length?' '+_('Stil: ','Style: ')+d.g.join(', ')+'.':''))};
 const dgStat=msg=>{const k=list.filter(t=>dg[t.name]!==undefined).length, f=list.filter(t=>dg[t.name]).length;
   $('dgstat').textContent=(msg?msg+' ':'')+(k?_(k+' von '+list.length+' abgeglichen, '+f+' gefunden',k+' of '+list.length+' checked, '+f+' found'):'')};
-const dgStore=()=>{try{localStorage.setItem('pf-dg',JSON.stringify(dg))}catch{}};
+// Vor dem Speichern zusammenführen, damit ein zweiter Tab keine Werte überschreibt. Liefert false, wenn der Speicher voll ist.
+const dgStore=()=>{try{dg={...(JSON.parse(localStorage.getItem('pf-dg'))||{}),...dg};localStorage.setItem('pf-dg',JSON.stringify(dg));return true}catch{return false}};
 list.forEach(t=>{t.home=t.li.parentNode;dgMark(t)});dgStat();
 if(tok)$('dgtoken').placeholder=_('gespeichert','saved');
 $('dgsave').onclick=()=>{const v=$('dgtoken').value.trim();if(!v)return;tok=v;try{localStorage.setItem('pf-dgtoken',v)}catch{}$('dgtoken').value='';$('dgtoken').placeholder=_('gespeichert','saved');dgStat(_('Schlüssel gespeichert.','Token saved.'))};
 $('dgdrop').onclick=()=>{tok='';try{localStorage.removeItem('pf-dgtoken')}catch{}$('dgtoken').value='';$('dgtoken').placeholder='';dgStat(_('Schlüssel entfernt.','Token removed.'))};
 let dgBusy=false;
-$('dgrun').onclick=async()=>{
+const dgRun=async()=>{
   const label=_('Mit Discogs abgleichen','Check with Discogs');
-  if(dgBusy){dgBusy=false;return}
   if(!tok){dgStat(_('Zuerst den Schlüssel eintragen und speichern.','Enter and save your token first.'));$('dgbox').open=true;return}
   if($('state').value==='perlen'){$('state').value='alle';show()}
+  onWait=()=>dgStat(_('Discogs bremst, es geht in einer Minute von selbst weiter.','Discogs is throttling, continuing in a minute.'));
   dgBusy=true;$('dgrun').textContent=_('Abgleich anhalten','Stop checking');let bad=0,msg='';
   for(const t of list.filter(t=>dg[t.name]===undefined&&!t.li.hidden)){
     if(!dgBusy)break;
+    if(dg[t.name]!==undefined)continue;
     dgStat(_('Läuft: ','Running: ')+t.name+'.');
     try{dg[t.name]=await dgLookup(t);bad=0}
     catch(e){
       if(e.status===401){msg=_('Discogs lehnt den Schlüssel ab. Bitte neu eintragen.','Discogs rejects the token. Please enter it again.');break}
       if(++bad>=4){msg=_('Discogs ist nicht erreichbar. Später weiterfahren.','Discogs cannot be reached. Continue later.');break}
-      await sleep(5000);continue}
-    dgMark(t);dgStore()}
-  dgBusy=false;$('dgrun').textContent=label;dgStat(msg);if($('order').value!=='liste')order();if(/repress|disco|house/.test($('state').value))show()};
+      continue}
+    dgMark(t);
+    if(!dgStore()){msg=_('Der Speicher im Browser ist voll. Der letzte Titel wurde nicht gespeichert, der Abgleich ist angehalten.','Browser storage is full, checking stopped.');break}}
+  dgBusy=false;onWait=()=>{};$('dgrun').textContent=label;dgStat(msg);if($('order').value!=='liste')order();if(/repress|disco|house/.test($('state').value))show()};
+// Nur ein Tab gleicht ab: Zwei zusammen überschreiten die Grenze von Discogs und bremsen sich gegenseitig aus.
+$('dgrun').onclick=()=>{
+  if(dgBusy){dgBusy=false;dgStat(_('Wird angehalten.','Stopping.'));return}
+  if(!navigator.locks)return dgRun();
+  return navigator.locks.request('nuggets-abgleich',{ifAvailable:true},lock=>lock?dgRun():dgStat(_('In einem anderen Tab läuft schon ein Abgleich. Bitte dort weitermachen oder ihn dort anhalten.','Another tab is already checking.')))};
 // Rangliste: Titel mit Discogs-Daten wandern nach oben in eine eigene Liste, die übrigen bleiben in ihren Listen.
 function order(){
   const how=$('order').value, score=(d,t)=>how==='perle'?perle(t):how==='want'?d.w:how==='ratio'?d.w/Math.max(1,d.h):d.lp;
