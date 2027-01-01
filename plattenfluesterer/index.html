@@ -216,7 +216,7 @@ function ngScore(d, note){
 function ngInfo(e){
   const own = ngGet('pf-own',[]).includes(e.key), skip = ngGet('pf-skip',[]).includes(e.key), star = ngGet('pf-stars',[]).includes(e.key), d = ngGet('pf-dg',{})[e.key];
   const parts = [];
-  if(own) parts.push('Habe ich schon'); else if(skip) parts.push('Kenne ich, habe ich nicht');
+  if(own) parts.push('Habe ich schon'); else if(skip) parts.push('Aussortiert: gefällt mir nicht oder kenne ich');
   if(star) parts.push('gemerkt');
   if(d) parts.push('Nugget ' + ngScore(d, e.nn||'') + ', ' + d.w + ' suchen, ' + d.h + ' haben' + (d.n ? ', ab ' + Number(d.lp).toFixed(2) : ', kein Angebot') + (d.re && d.re.length ? ', Nachpressung gibt es' : ''));
   else if(d === 0) parts.push('auf Discogs nicht eindeutig gefunden'); else parts.push('noch nicht mit Discogs abgeglichen');
